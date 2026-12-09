@@ -359,7 +359,7 @@ function Invitation({ token }) {
                 <span>{event.parking}</span>
               </p>
               <a
-                className="guest-action guest-icon-action waze-action"
+                className="guest-action guest-icon-action event-action waze-action"
                 target="_blank"
                 rel="noreferrer"
                 href={`https://waze.com/ul?q=${encodeURIComponent(event.address)}&navigate=yes`}
@@ -367,22 +367,20 @@ function Invitation({ token }) {
                 <Art name="event-waze" className="event-detail-icon" />
                 ניווט לדואה
               </a>
+              {bitGiftUrl.startsWith("https://") && (
+                <a
+                  className="guest-action guest-icon-action event-action"
+                  href={bitGiftUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Art name="bit-gift" className="event-detail-icon" />
+                  <span>שליחת מתנה ב־bit</span>
+                </a>
+              )}
             </div>
           </div>
         </section>
-        {bitGiftUrl?.startsWith("https://") && (
-          <div className="invitation-gift">
-            <a
-              className="guest-action guest-icon-action"
-              href={bitGiftUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Art name="bit-gift" className="event-detail-icon" />
-              <span>שליחת מתנה ב־bit</span>
-            </a>
-          </div>
-        )}
       </main>
       <footer className="invitation-footer">
         {isDemo && <small>מצב הדגמה · הנתונים נשמרים בדפדפן הזה בלבד</small>}

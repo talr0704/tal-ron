@@ -520,7 +520,6 @@
 }
 
 .guest-site .invitation-logistics,
-.guest-site .invitation-gift,
 .guest-site .invitation-footer {
   text-align: center;
   padding: 12px 12px 20px;
@@ -646,11 +645,17 @@
   height: 18px;
 }
 
-.guest-site .waze-action {
+.guest-site .event-action {
+  display: flex;
   width: 100%;
   min-height: 42px;
-  padding-inline: 6px;
+  padding: 5px 6px;
   margin-top: 7px;
+  font-size: clamp(0.76rem, 2.9vw, 0.88rem);
+  line-height: 1.2;
+}
+
+.guest-site .waze-action {
   background: radial-gradient(ellipse at 40% 20%, #4d6619, #344b0c);
   border-color: #1d421d;
   color: var(--paper);
