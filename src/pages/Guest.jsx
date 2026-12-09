@@ -22,6 +22,7 @@ const participantList = new Intl.ListFormat("he", { type: "conjunction" });
 const bitGiftUrl =
   import.meta.env.VITE_BIT_GIFT_URL?.trim() ||
   "https://www.bitpay.co.il/app/me/7DC1D822-7B39-DDF1-70EC-6813E5AC65187F5D";
+const payboxGiftUrl = "https://links.payboxapp.com/AcOgor5aJ8b";
 
 function savedParticipants({ adults, children, under5 }) {
   return participantList.format(
@@ -378,6 +379,15 @@ function Invitation({ token }) {
                   <span>שליחת מתנה ב־bit</span>
                 </a>
               )}
+              <a
+                className="guest-action guest-icon-action event-action"
+                href={payboxGiftUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Art name="bit-gift" className="event-detail-icon" />
+                <span>שליחת מתנה ב־PayBox</span>
+              </a>
             </div>
           </div>
         </section>
