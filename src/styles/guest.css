@@ -674,9 +674,12 @@
 }
 
 .guest-site .gift-action {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
   min-height: 48px;
   margin-top: 0;
-  gap: 5px;
+  padding-inline: 12px;
+  gap: 6px;
   background: radial-gradient(ellipse at 35% 20%, #faf4df, #f2ecd5);
   border-color: #697640;
 }
@@ -695,7 +698,14 @@
 
 @container (width < 230px) {
   .guest-site .gift-action {
-    flex-direction: column;
+    grid-template-columns: 14px minmax(0, 1fr);
+    padding-inline: 3px;
     gap: 3px;
+    font-size: clamp(0.625rem, 7cqi, 0.76rem);
+  }
+
+  .guest-site .gift-action .event-detail-icon {
+    width: 14px;
+    height: 14px;
   }
 }
