@@ -19,6 +19,9 @@ const emptyForm = {
 };
 
 const participantList = new Intl.ListFormat("he", { type: "conjunction" });
+const bitGiftUrl =
+  import.meta.env.VITE_BIT_GIFT_URL?.trim() ||
+  "https://www.bitpay.co.il/app/me/7DC1D822-7B39-DDF1-70EC-6813E5AC65187F5D";
 
 function savedParticipants({ adults, children, under5 }) {
   return participantList.format(
@@ -367,6 +370,19 @@ function Invitation({ token }) {
             </div>
           </div>
         </section>
+        {bitGiftUrl?.startsWith("https://") && (
+          <div className="invitation-gift">
+            <a
+              className="guest-action guest-icon-action"
+              href={bitGiftUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Art name="bit-gift" className="event-detail-icon" />
+              <span>שליחת מתנה ב־bit</span>
+            </a>
+          </div>
+        )}
       </main>
       <footer className="invitation-footer">
         {isDemo && <small>מצב הדגמה · הנתונים נשמרים בדפדפן הזה בלבד</small>}
