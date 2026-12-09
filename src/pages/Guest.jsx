@@ -368,26 +368,34 @@ function Invitation({ token }) {
                 <Art name="event-waze" className="event-detail-icon" />
                 ניווט לדואה
               </a>
-              {bitGiftUrl.startsWith("https://") && (
+              <div className="gift-actions">
+                {bitGiftUrl.startsWith("https://") && (
+                  <a
+                    className="guest-action guest-icon-action event-action gift-action"
+                    href={bitGiftUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Art name="bit-gift" className="event-detail-icon" />
+                    <span>
+                      שליחת מתנה{" "}
+                      <span className="gift-service">ב־<bdi>bit</bdi></span>
+                    </span>
+                  </a>
+                )}
                 <a
-                  className="guest-action guest-icon-action event-action"
-                  href={bitGiftUrl}
+                  className="guest-action guest-icon-action event-action gift-action"
+                  href={payboxGiftUrl}
                   target="_blank"
                   rel="noreferrer"
                 >
                   <Art name="bit-gift" className="event-detail-icon" />
-                  <span>שליחת מתנה ב־bit</span>
+                  <span>
+                    שליחת מתנה{" "}
+                    <span className="gift-service">ב־<bdi>PayBox</bdi></span>
+                  </span>
                 </a>
-              )}
-              <a
-                className="guest-action guest-icon-action event-action"
-                href={payboxGiftUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Art name="bit-gift" className="event-detail-icon" />
-                <span>שליחת מתנה ב־PayBox</span>
-              </a>
+              </div>
             </div>
           </div>
         </section>

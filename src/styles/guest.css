@@ -664,3 +664,38 @@
 .guest-site .waze-action:hover {
   background: #264a25;
 }
+
+.guest-site .gift-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 8px;
+  container-type: inline-size;
+}
+
+.guest-site .gift-action {
+  min-height: 48px;
+  margin-top: 0;
+  gap: 5px;
+  background: radial-gradient(ellipse at 35% 20%, #faf4df, #f2ecd5);
+  border-color: #697640;
+}
+
+.guest-site .gift-action:only-child {
+  grid-column: 1 / -1;
+}
+
+.guest-site .gift-action:hover {
+  background: #ebe5c8;
+}
+
+.guest-site .gift-service {
+  display: block;
+}
+
+@container (width < 230px) {
+  .guest-site .gift-action {
+    flex-direction: column;
+    gap: 3px;
+  }
+}
