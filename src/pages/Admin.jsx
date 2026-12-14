@@ -166,7 +166,7 @@ export default function Admin() {
     ]),
   );
   function link(g) {
-    return `${location.origin}/i/${g.token}`;
+    return `${location.origin}/i/${g.token}?v=3`;
   }
   function deleteGuest(guest) {
     if (
