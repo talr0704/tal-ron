@@ -709,3 +709,20 @@
     height: 14px;
   }
 }
+
+@media (max-width: 600px) {
+  .guest-site .gift-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guest-site .gift-action {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .guest-site .gift-service {
+    display: inline;
+    white-space: nowrap;
+  }
+}
