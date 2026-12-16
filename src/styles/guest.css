@@ -726,3 +726,32 @@
     white-space: nowrap;
   }
 }
+
+.guest-site .invitation-gifts {
+  width: min(calc(100% - 22px), 720px);
+  margin: auto;
+  text-align: center;
+  padding: 1rem;
+  border-top: 1px solid #e5d9b8;
+  line-height: 1.5;
+}
+.invitation-gifts .gift-actions {
+  max-width: 32rem;
+  margin: 1rem auto;
+}
+.invitation-gifts details:only-child {
+  grid-column: 1/-1;
+}
+.invitation-gifts summary {
+  cursor: pointer;
+  padding: 0.6rem;
+  text-decoration: underline;
+}
+.invitation-gifts input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.invitation-gifts p {
+  overflow-wrap: anywhere;
+}

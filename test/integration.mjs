@@ -45,6 +45,23 @@ async function user(email, admin) {
 test("secure invitation lifecycle, admin checks and Firestore deny rules", async () => {
   const token = await user("admin@example.test", true),
     nonAdmin = await user("guest@example.test", false);
+  for (const name of ["adminPayments", "adminSavePayments"]) {
+    for (const auth of [undefined, nonAdmin])
+      assert.equal((await call(name, {}, auth)).status, 403);
+  }
+  const { settings, legacy } = (await call("adminPayments", {}, token)).result;
+  settings.bit.enabled = true;
+  settings.bit["טל"].url = "https://evil.example";
+  assert.equal((await call("adminSavePayments", settings, token)).status, 400);
+  settings.bit["טל"].url = legacy.bit;
+  assert.equal((await call("adminSavePayments", settings, token)).result, 1);
+  assert.equal(
+    (await call("adminSavePayments", settings, token)).error.status,
+    "ABORTED",
+  );
+  const log = await getFirestore().collection("paymentAudit").get();
+  assert.equal(log.size, 1);
+  assert.ok(log.docs[0].data().uid && log.docs[0].data().at);
   assert.equal((await call("adminList")).status, 403);
   assert.equal((await call("adminList", {}, nonAdmin)).status, 403);
   assert.equal((await call("publicEvent")).result.names, "טל ורון");
@@ -62,6 +79,7 @@ test("secure invitation lifecycle, admin checks and Firestore deny rules", async
   const g = list[0];
   assert.match(g.token, /^[a-f0-9]{64}$/);
   const own = (await call("guestInvitation", { token: g.token })).result;
+  assert.deepEqual(own.payments, [{ key: "bit", url: legacy.bit }]);
   assert.equal(own.name, guest.name);
   assert.equal(own.phone, undefined);
   assert.equal(own.token, undefined);
@@ -133,6 +151,20 @@ test("secure invitation lifecycle, admin checks and Firestore deny rules", async
     403,
   );
 
+  for (const path of ["settings/payments", "paymentAudit/test"]) {
+    const target = url.replace(/guests$/, path);
+    for (const method of ["GET", "PATCH"]) {
+      const response = await fetch(target, {
+        method,
+        headers: {
+          Authorization: "Bearer " + nonAdmin,
+          "Content-Type": "application/json",
+        },
+        body: method === "PATCH" ? '{"fields":{}}' : undefined,
+      });
+      assert.equal(response.status, 403);
+    }
+  }
   const deletion = { id: g.id };
   assert.equal((await call("adminDeleteGuest", deletion)).status, 403);
   assert.equal(

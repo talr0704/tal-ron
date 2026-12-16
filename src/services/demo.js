@@ -1,4 +1,9 @@
 import {
+  initialPayments,
+  publicPayments,
+  validatePayments,
+} from "../../functions/payments.js";
+import {
   canMessageGuest,
   defaultEvent,
   token,
@@ -50,11 +55,19 @@ function write(db) {
 }
 
 export const demo = {
+  payments: async () => ({ settings: read().payments ?? initialPayments() }),
+  savePayments: async (data) => {
+    const db = read();
+    db.payments = validatePayments(data);
+    db.payments.version++;
+    write(db);
+    return db.payments.version;
+  },
   event: async () => read().event,
   guest: async (t) => {
     const g = read().guests.find((g) => g.token === t);
     if (!g) throw Error("הקישור אינו תקין");
-    return g;
+    return { ...g, payments: publicPayments(read().payments) };
   },
   respond: async (t, data) => {
     const db = read(),

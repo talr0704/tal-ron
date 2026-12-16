@@ -1,3 +1,4 @@
+import Payments from "../components/Payments";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, isDemo, login, logout, watchAdmin } from "../services/api";
@@ -281,6 +282,7 @@ export default function Admin() {
           ["guests", "מוזמנים ואישורי הגעה"],
           ["messages", "הזמנות ותזכורות"],
           ["event", "פרטי האירוע"],
+          ["payments","ניהול מתנות ותשלומים"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -677,6 +679,7 @@ export default function Admin() {
               })}
             </section>
           )}
+          {tab === "payments" && <Payments/>}
           {tab === "event" && (
             <section className="card">
               <h2>פרטי היום שלנו</h2>

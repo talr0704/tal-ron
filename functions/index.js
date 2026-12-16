@@ -1,3 +1,8 @@
+import {
+  initialPayments,
+  publicPayments,
+  validatePayments,
+} from "./payments.js";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
@@ -44,7 +49,7 @@ export const guestInvitation = onCall(options, async (req) => {
   if (!t.exists) throw new HttpsError("not-found", "Invitation not found");
   const g = await db.collection("guests").doc(t.data().guestId).get();
   if (!g.exists) throw new HttpsError("not-found", "Invitation not found");
-  return publicGuest(g.data());
+  return { ...publicGuest(g.data()), payments: await invitationPayments() };
 });
 export const respond = onCall(options, async (req) => {
   const ref = tokenRef(req.data?.token);
@@ -157,4 +162,58 @@ export const adminMarkSent = onCall(options, async (req) => {
     });
   });
   return { ok: true };
+});
+
+const paymentRef = db.doc("settings/payments");
+async function invitationPayments() {
+  try {
+    return publicPayments((await paymentRef.get()).data());
+  } catch {
+    return [];
+  }
+}
+export const adminPayments = onCall(options, async (req) => {
+  admin(req);
+  const doc = await paymentRef.get();
+  return {
+    settings: doc.data() ?? initialPayments(),
+    legacy: doc.exists
+      ? null
+      : {
+          bit: "https://www.bitpay.co.il/app/me/7DC1D822-7B39-DDF1-70EC-6813E5AC65187F5D",
+          PayBox: "https://links.payboxapp.com/AcOgor5aJ8b",
+        },
+  };
+});
+export const adminSavePayments = onCall(options, async (req) => {
+  admin(req);
+  const settings = checked(() => validatePayments(req.data));
+  return db.runTransaction(async (tx) => {
+    const old = (await tx.get(paymentRef)).data() ?? initialPayments();
+    if (old.version !== settings.version)
+      throw new HttpsError("aborted", "Reload settings");
+    const version = old.version + 1;
+    tx.set(paymentRef, { ...settings, version });
+    // Fingerprints allow comparison without duplicating private account data.
+    const targets = (p) =>
+      p.order.map((k) => ({
+        method: k,
+        enabled: p[k].enabled,
+        ...(k === "bank"
+          ? { digest: hash(p.bank.details) }
+          : {
+              owner: p[k].owner,
+              tal: hash(p[k]["טל"].url),
+              ron: hash(p[k]["רון"].url),
+            }),
+      }));
+    tx.create(db.collection("paymentAudit").doc(), {
+      uid: req.auth.uid,
+      at: FieldValue.serverTimestamp(),
+      version,
+      before: targets(old),
+      after: targets(settings),
+    });
+    return version;
+  });
 });

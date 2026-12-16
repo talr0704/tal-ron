@@ -38,6 +38,8 @@ const call = async (name, data) =>
 export const api = isDemo
   ? demo
   : {
+      payments: () => call("adminPayments"),
+      savePayments: (data) => call("adminSavePayments", data),
       event: () => call("publicEvent"),
       guest: (token) => call("guestInvitation", { token }),
       respond: (token, response) => call("respond", { token, response }),

@@ -1,3 +1,4 @@
+import { validLink } from "../../functions/payments.js";
 import { useEffect, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api, isDemo } from "../services/api";
@@ -19,11 +20,6 @@ const emptyForm = {
 };
 
 const participantList = new Intl.ListFormat("he", { type: "conjunction" });
-const bitGiftUrl =
-  import.meta.env.VITE_BIT_GIFT_URL?.trim() ||
-  "https://www.bitpay.co.il/app/me/7DC1D822-7B39-DDF1-70EC-6813E5AC65187F5D";
-const payboxGiftUrl = "https://links.payboxapp.com/AcOgor5aJ8b";
-
 function savedParticipants({ adults, children, under5 }) {
   return participantList.format(
     [
@@ -227,10 +223,7 @@ function Invitation({ token }) {
                 </p>
                 {participants && (
                   <p className="saved-participants">
-                    <Art
-                      name="response-couple"
-                      className="event-detail-icon"
-                    />
+                    <Art name="response-couple" className="event-detail-icon" />
                     <span>{participants}</span>
                   </p>
                 )}
@@ -368,37 +361,10 @@ function Invitation({ token }) {
                 <Art name="event-waze" className="event-detail-icon" />
                 ניווט לדואה
               </a>
-              <div className="gift-actions">
-                {bitGiftUrl.startsWith("https://") && (
-                  <a
-                    className="guest-action guest-icon-action event-action gift-action"
-                    href={bitGiftUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Art name="bit-gift" className="event-detail-icon" />
-                    <span>
-                      שליחת מתנה{" "}
-                      <span className="gift-service">ב־<bdi>bit</bdi></span>
-                    </span>
-                  </a>
-                )}
-                <a
-                  className="guest-action guest-icon-action event-action gift-action"
-                  href={payboxGiftUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Art name="bit-gift" className="event-detail-icon" />
-                  <span>
-                    שליחת מתנה{" "}
-                    <span className="gift-service">ב־<bdi>PayBox</bdi></span>
-                  </span>
-                </a>
-              </div>
             </div>
           </div>
         </section>
+        <Gifts items={inv?.payments} />
       </main>
       <footer className="invitation-footer">
         {isDemo && <small>מצב הדגמה · הנתונים נשמרים בדפדפן הזה בלבד</small>}
@@ -444,5 +410,70 @@ function ArrivalFields({ inv, form, setForm }) {
         </Field>
       ))}
     </div>
+  );
+}
+
+function Gifts({ items = [] }) {
+  const visible = items.filter((x) =>
+    x.key === "bank" ? x.details : validLink(x.key, x.url),
+  );
+  if (!visible.length) return null;
+  return (
+    <section className="invitation-gifts">
+      <h2>מתנה מכל הלב</h2>
+      <p>
+        הנוכחות שלכם היא המתנה הכי גדולה עבורנו. אם תרצו, תוכלו להעניק לנו מתנה
+        גם כאן.
+      </p>
+      <div className="gift-actions">
+        {visible.map(({ key, url, details }) =>
+          key === "bank" ? (
+            <details key={key}>
+              <summary>העברה בנקאית</summary>
+              <p style={{ whiteSpace: "pre-line" }}>{details}</p>
+            </details>
+          ) : (
+            <a
+              key={key}
+              className="guest-action guest-icon-action event-action gift-action"
+              href={url}
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+            >
+              <Art name="bit-gift" className="event-detail-icon" />
+              <span>
+                העברה באמצעות <bdi>{key}</bdi>
+              </span>
+            </a>
+          ),
+        )}
+      </div>
+      <small>
+        אתר החתונה אינו גובה עמלת תיווך. לפני אישור ההעברה ודאו את שם המקבל ואת
+        תנאי השירות והבנק.
+      </small>
+      {visible.some((x) => x.url) && (
+        <details>
+          <summary>האפליקציה לא נפתחה?</summary>
+          <p>
+            אפשר להעתיק את הקישור ולפתוח בדפדפן בטלפון. אם היעד לא ברור, פנו לטל
+            או לרון לפני ההעברה.
+          </p>
+          {visible
+            .filter((x) => x.url)
+            .map((x) => (
+              <label key={x.key}>
+                קישור {x.key}
+                <input
+                  dir="ltr"
+                  readOnly
+                  value={x.url}
+                  onFocus={(e) => e.target.select()}
+                />
+              </label>
+            ))}
+        </details>
+      )}
+    </section>
   );
 }
